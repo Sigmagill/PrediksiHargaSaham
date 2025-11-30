@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Prediksi Harga Saham Bluechip</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- BOOTSTRAP 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- CHART JS -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .navbar {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      padding: 1.2rem 0;
+    }
+
+    .navbar-brand {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .container {
+      max-width: 1400px;
+      padding-bottom: 3rem;
+    }
+
+    .card {
+      border: none;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.95);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+    }
+
+    .card-header-custom {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 1.5rem;
+      border-radius: 20px 20px 0 0;
+      margin: -1rem -1rem 1.5rem -1rem;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 0;
+      text-align: center;
+    }
+
+    .form-label {
+      font-weight: 600;
+      color: #495057;
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+    }
+
+    .form-select, .form-control {
+      border: 2px solid #e9ecef;
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      transition: all 0.3s ease;
+      font-size: 0.95rem;
+    }
+
+    .form-select:focus, .form-control:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      border-radius: 12px;
+      padding: 1rem 2rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+
+    #metrics {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border-left: 4px solid #667eea;
+      font-size: 1rem;
+      line-height: 1.8;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 450px;
+      padding: 1.5rem;
+    }
+
+    canvas {
+      background: #ffffff;
+      border-radius: 12px;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 2rem;
+      color: #667eea;
+      font-weight: 600;
+    }
+
+    .stats-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      margin: 0.25rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+      .chart-container {
+        height: 350px;
+      }
+      
+      h2 {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <nav class="navbar navbar-dark">
+    <div class="container-fluid">
+      <span class="navbar-brand mb-0 h1">
+        📈 Prediksi Harga Saham Bluechip
+      </span>
+    </div>
+  </nav>
+
+  <div class="container mt-4">
+
+    <!-- FORM INPUT -->
+    <div class="card p-4 mb-4">
+      <div class="card-header-custom">
+        <h2>⚙️ Pengaturan Prediksi</h2>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label">📊 Pilih Saham:</label>
+          <select id="ticker" class="form-select">
+            <option value="BBCA">BBCA - Bank Central Asia</option>
+            <option value="BBRI">BBRI - Bank Rakyat Indonesia</option>
+            <option value="TLKM">TLKM - Telkom Indonesia</option>
+            <option value="BMRI">BMRI - Bank Mandiri</option>
+            <option value="ASII">ASII - Astra International</option>
+            <option value="UNVR">UNVR - Unilever</option>
+            <option value="CDIA">CDIA - Will Provide (IDX)</option>
+            <option value="BUMI">BUMI - Bumi Resources</option>
+            <option value="COIN">COIN - Coinbase Global</option>
+          </select>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">📅 Prediksi Berapa Hari?</label>
+          <input type="number" id="days" value="30" min="1" max="365" class="form-control">
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">🤖 Pilih Model Utama:</label>
+          <select id="model" class="form-select">
+            <option value="linear">Linear Regression</option>
+            <option value="poly3">Polynomial Regression (degree 3)</option>
+            <option value="svr">SVR Regression</option>
+            <option value="random_forest">Random Forest Regression</option>
+          </select>
+        </div>
+      </div>
+
+      <button id="btnPredict" class="btn btn-primary w-100 py-3 fw-bold mt-4">
+        🔍 Mulai Prediksi Sekarang
+      </button>
+
+      <div id="metrics" class="mt-4 p-3 rounded d-none"></div>
+    </div>
+
+    <!-- GRAFIK HISTORIS -->
+    <div class="card p-4 mb-4">
+      <div class="card-header-custom">
+        <h2>📈 Grafik Harga Historis</h2>
+      </div>
+      <div class="chart-container">
+        <canvas id="historyChart"></canvas>
+      </div>
+    </div>
+
+    <!-- GRAFIK PREDIKSI -->
+    <div class="card p-4 mb-4">
+      <div class="card-header-custom">
+        <h2>🔮 Grafik Prediksi Masa Depan</h2>
+      </div>
+      <div class="chart-container">
+        <canvas id="predictChart"></canvas>
+      </div>
+    </div>
+
+    <!-- GRAFIK PERBANDINGAN -->
+    <div class="card p-4 mb-4">
+      <div class="card-header-custom">
+        <h2>⚖️ Perbandingan Semua Model</h2>
+      </div>
+      <div class="chart-container">
+        <canvas id="compareChart"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- JAVASCRIPT -->
+  <script>
+    let historyChart;
+    let predictChart;
+    let compareChart;
+
+    const chartOptions = {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          display: true,
+          position: 'top',
+          labels: {
+            font: {
+              size: 13,
+              weight: '600'
+            },
+            padding: 15
+          }
+        },
+        tooltip: {
+          backgroundColor: 'rgba(0, 0, 0, 0.8)',
+          padding: 12,
+          titleFont: {
+            size: 14,
+            weight: 'bold'
+          },
+          bodyFont: {
+            size: 13
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: {
+            display: false
+          },
+          ticks: {
+            font: {
+              size: 11
+            }
+          }
+        },
+        y: {
+          grid: {
+            color: 'rgba(0, 0, 0, 0.05)'
+          },
+          ticks: {
+            font: {
+              size: 11
+            }
+          }
+        }
+      }
+    };
+
+    // Load Data Historis
+    async function loadHistory() {
+      const ticker = document.getElementById("ticker").value;
+      const res = await fetch(`/api/history?ticker=${ticker}&n=200`);
+      const data = await res.json();
+
+      const ctx = document.getElementById("historyChart").getContext("2d");
+      if (historyChart) historyChart.destroy();
+
+      historyChart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: data.dates,
+          datasets: [{
+            label: `Harga Penutupan (${ticker})`,
+            data: data.close.map(Number),
+            borderColor: "#667eea",
+            backgroundColor: "rgba(102, 126, 234, 0.1)",
+            borderWidth: 3,
+            tension: 0.4,
+            fill: true,
+            pointRadius: 2,
+            pointHoverRadius: 6
+          }]
+        },
+        options: chartOptions
+      });
+    }
+
+    // Prediksi Model Terpilih
+    async function predict() {
+      const ticker = document.getElementById("ticker").value;
+      const model = document.getElementById("model").value;
+      const days = document.getElementById("days").value;
+
+      const metricsDiv = document.getElementById("metrics");
+      metricsDiv.innerHTML = '<div class="loading">⏳ Memproses prediksi...</div>';
+      metricsDiv.classList.remove('d-none');
+
+      const res = await fetch(`/api/predict?ticker=${ticker}&days=${days}&model=${model}`);
+      const data = await res.json();
+
+      const preds = data.predictions.map(Number);
+
+      metricsDiv.innerHTML = `
+        <div class="text-center mb-3">
+          <span class="stats-badge">📊 ${ticker}</span>
+          <span class="stats-badge">🤖 ${data.model.toUpperCase()}</span>
+          <span class="stats-badge">📅 ${days} Hari</span>
+        </div>
+        <div class="row text-center">
+          <div class="col-4">
+            <strong>MAE:</strong><br>${data.mae.toFixed(2)}
+          </div>
+          <div class="col-4">
+            <strong>MSE:</strong><br>${data.mse.toFixed(2)}
+          </div>
+          <div class="col-4">
+            <strong>RMSE:</strong><br>${data.rmse.toFixed(2)}
+          </div>
+        </div>
+      `;
+
+      // Grafik Prediksi
+      const ctx = document.getElementById("predictChart").getContext("2d");
+      if (predictChart) predictChart.destroy();
+
+      predictChart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: data.future_dates,
+          datasets: [{
+            label: `Prediksi (${model.toUpperCase()})`,
+            data: preds,
+            borderColor: "#e74c3c",
+            backgroundColor: "rgba(231, 76, 60, 0.1)",
+            borderWidth: 3,
+            tension: 0.4,
+            fill: true,
+            pointRadius: 3,
+            pointHoverRadius: 7
+          }]
+        },
+        options: chartOptions
+      });
+
+      // Load grafik perbandingan
+      loadCompareChart(ticker, days);
+    }
+
+    // Perbandingan 4 Model
+    async function loadCompareChart(ticker, days) {
+      const models = ["linear", "poly3", "svr", "random_forest"];
+      const colors = ["#3498db", "#e74c3c", "#2ecc71", "#f39c12"];
+      const allResults = [];
+
+      for (let i = 0; i < models.length; i++) {
+        const res = await fetch(`/api/predict?ticker=${ticker}&days=${days}&model=${models[i]}`);
+        const data = await res.json();
+        allResults.push({
+          model: models[i],
+          labels: data.future_dates,
+          preds: data.predictions.map(Number),
+          color: colors[i]
+        });
+      }
+
+      const ctx = document.getElementById("compareChart").getContext("2d");
+      if (compareChart) compareChart.destroy();
+
+      compareChart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: allResults[0].labels,
+          datasets: allResults.map(r => ({
+            label: r.model.toUpperCase(),
+            data: r.preds,
+            borderColor: r.color,
+            backgroundColor: r.color + "20",
+            borderWidth: 3,
+            tension: 0.4,
+            fill: false,
+            pointRadius: 2,
+            pointHoverRadius: 6
+          }))
+        },
+        options: chartOptions
+      });
+    }
+
+    // Event Listener
+    document.getElementById("ticker").addEventListener("change", loadHistory);
+    document.getElementById("btnPredict").addEventListener("click", predict);
+
+    // Load Awal
+    loadHistory();
+  </script>
+
+</body>
+
+</html>
